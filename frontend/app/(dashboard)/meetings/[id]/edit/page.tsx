@@ -3,8 +3,12 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import meetingService from "@/services/meeting.service";
+import userService from "@/services/user.service";
 import { UpdateMeetingPayload, Meeting, MeetingType, MeetingStatus } from "@/types/meeting";
+import { User, UserRole } from "@/types/user";
 import { getToken } from "@/utils/auth";
+import Loader from "@/components/ui/Loader";
+import toast from "react-hot-toast";
 
 export default function EditMeetingPage() {
   const router = useRouter();
@@ -16,6 +20,10 @@ export default function EditMeetingPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [teachers, setTeachers] = useState<User[]>([]);
+  const [candidates, setCandidates] = useState<User[]>([]);
+  const [selectedCandidates, setSelectedCandidates] = useState<string[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(true);
 
   useEffect(() => {
     const token = getToken();
@@ -24,15 +32,38 @@ export default function EditMeetingPage() {
       return;
     }
     fetchMeeting();
+    fetchUsers();
   }, [id, router]);
+
+  const fetchUsers = async () => {
+    try {
+      const [teachersRes, candidatesRes] = await Promise.all([
+        userService.getUsers(UserRole.TEACHER),
+        userService.getUsers(UserRole.CANDIDATE),
+      ]);
+      setTeachers(teachersRes.data);
+      setCandidates(candidatesRes.data);
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Failed to fetch users.");
+    } finally {
+      setLoadingUsers(false);
+    }
+  };
 
   const fetchMeeting = async () => {
     try {
       const response = await meetingService.getMeetingById(id);
+      if (response.success === false) {
+        setError(response.message || "Failed to fetch meeting.");
+        return;
+      }
       setMeeting(response.data);
+      setSelectedCandidates(response.data.candidateIds.map((c: any) => c._id || c));
       setFormData({
         title: response.data.title,
         description: response.data.description,
+        teacherId: response.data.teacherId?._id || response.data.teacherId,
+        candidateIds: response.data.candidateIds.map((c: any) => c._id || c),
         meetingType: response.data.meetingType,
         startTime: response.data.startTime,
         endTime: response.data.endTime,
@@ -40,6 +71,7 @@ export default function EditMeetingPage() {
         notes: response.data.notes,
         status: response.data.status,
       });
+      setError("");
     } catch (err: any) {
       setError(err.response?.data?.message || "Failed to fetch meeting.");
     } finally {
@@ -54,6 +86,21 @@ export default function EditMeetingPage() {
     setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
+    }));
+  };
+
+  const handleCandidateToggle = (candidateId: string) => {
+    setSelectedCandidates((prev) => {
+      if (prev.includes(candidateId)) {
+        return prev.filter((id) => id !== candidateId);
+      }
+      return [...prev, candidateId];
+    });
+    setFormData((prev) => ({
+      ...prev,
+      candidateIds: selectedCandidates.includes(candidateId)
+        ? selectedCandidates.filter((id) => id !== candidateId)
+        : [...selectedCandidates, candidateId],
     }));
   };
 
@@ -76,22 +123,17 @@ export default function EditMeetingPage() {
     try {
       setSubmitting(true);
       await meetingService.updateMeeting(id, formData);
-      router.push(`/meetings/${id}`);
+      toast.success("Meeting updated successfully!");
+      router.replace("/meetings");
     } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to update meeting.");
+      toast.error(err.response?.data?.message || "Failed to update meeting.");
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="max-w-3xl mx-auto p-8">
-        <div className="flex justify-center py-10">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
-        </div>
-      </div>
-    );
+  if (loading || loadingUsers) {
+    return <Loader />;
   }
 
   if (error && !meeting) {
@@ -137,6 +179,52 @@ export default function EditMeetingPage() {
             className="w-full rounded-lg border border-gray-300 p-3 focus:border-blue-500 focus:outline-none"
             rows={4}
           />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-medium text-gray-700">
+            Teacher *
+          </label>
+          <select
+            name="teacherId"
+            value={formData.teacherId || ""}
+            onChange={handleChange}
+            className="w-full rounded-lg border border-gray-300 p-3 focus:border-blue-500 focus:outline-none"
+            required
+          >
+            {teachers.length === 0 ? (
+              <option value="">No teachers available</option>
+            ) : (
+              teachers.map((teacher) => (
+                <option key={teacher._id} value={teacher._id}>
+                  {teacher.name}
+                </option>
+              ))
+            )}
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-medium text-gray-700">
+            Candidates
+          </label>
+          <div className="space-y-2 max-h-40 overflow-y-auto border border-gray-300 rounded-lg p-3">
+            {candidates.length === 0 ? (
+              <p className="text-gray-500 text-sm">No candidates available</p>
+            ) : (
+              candidates.map((candidate) => (
+                <label key={candidate._id} className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={selectedCandidates.includes(candidate._id)}
+                    onChange={() => handleCandidateToggle(candidate._id)}
+                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  <span className="text-sm">{candidate.name}</span>
+                </label>
+              ))
+            )}
+          </div>
         </div>
 
         <div>

@@ -35,8 +35,7 @@ const meetingSchema = new Schema<IMeetingDocument>(
 
     meetingType: {
       type: String,
-      enum: Object.values(MeetingType),
-      required: true,
+      enum: ["interview", "review", "other"],
     },
 
     startTime: {

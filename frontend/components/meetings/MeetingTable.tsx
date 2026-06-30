@@ -6,12 +6,14 @@ interface MeetingTableProps {
   meetings: Meeting[];
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
+  canManageMeeting: boolean;
 }
 
 export default function MeetingTable({
   meetings,
   onEdit,
   onDelete,
+  canManageMeeting,
 }: MeetingTableProps) {
   const headers = [
     "Title",
@@ -19,7 +21,7 @@ export default function MeetingTable({
     "End Time",
     "Teacher",
     "Candidates",
-    "Actions",
+    ...(canManageMeeting ? ["Actions"] : []),
   ];
 
   return (
@@ -30,6 +32,7 @@ export default function MeetingTable({
           meeting={meeting}
           onEdit={onEdit}
           onDelete={onDelete}
+          canManageMeeting={canManageMeeting}
         />
       ))}
     </Table>

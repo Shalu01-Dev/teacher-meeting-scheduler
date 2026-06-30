@@ -10,8 +10,8 @@ class MeetingService {
     return await meetingRepository.createMeeting(data);
   }
 
-  async getMeetings() {
-    return await meetingRepository.getMeetings();
+  async getMeetings(userId: string, role: string){
+    return await meetingRepository.getMeetings(userId, role);
   }
 
   async getMeetingById(id: string) {

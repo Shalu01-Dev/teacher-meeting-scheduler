@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
+import { AuthRequest } from "../middlewares/auth.middleware";
 import meetingService from "../services/meeting.service";
 import { StatusCodes } from "http-status-codes";
+import meetingRepository from "../repositories/meeting.repository";
 
 class MeetingController {
   async createMeeting(req: Request, res: Response) {
@@ -13,15 +15,19 @@ class MeetingController {
     });
   }
 
-  async getMeetings(req: Request, res: Response) {
-    const meetings = await meetingService.getMeetings();
+  async getMeetings(req: AuthRequest, res: Response) {
+    const user = req.user;
 
-    res.status(StatusCodes.OK).json({
+    const meetings = await meetingRepository.getMeetings(
+      user.id,
+      user.role
+    );
+
+    res.json({
       success: true,
-      message: "Meetings fetched successfully.",
       data: meetings,
     });
-  }
+  };
 
   async getMeetingById(req: Request, res: Response) {
     const id = req.params.id as string;

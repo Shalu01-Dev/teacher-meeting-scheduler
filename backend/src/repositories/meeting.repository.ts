@@ -6,8 +6,22 @@ class MeetingRepository {
     return await Meeting.create(data);
   }
 
-  async getMeetings() {
-    return await Meeting.find()
+  async getMeetings(userId: string, role: string) {
+    let filter = {};
+
+    if (role === "teacher") {
+      filter = {
+        teacherId: userId,
+      };
+    }
+
+    if (role === "candidate") {
+      filter = {
+        candidateIds: userId,
+      };
+    }
+
+    return await Meeting.find(filter)
       .populate("teacherId", "name email")
       .populate("candidateIds", "name email");
   }

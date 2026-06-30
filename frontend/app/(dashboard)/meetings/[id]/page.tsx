@@ -7,11 +7,16 @@ import { Meeting } from "@/types/meeting";
 import { getToken } from "@/utils/auth";
 import Button from "@/components/ui/Button";
 import Loader from "@/components/ui/Loader";
+import { useAppSelector } from "@/redux/hooks";
 
 export default function ViewMeetingPage() {
   const router = useRouter();
   const params = useParams();
   const id = params.id as string;
+  const user = useAppSelector((state) => state.auth.user);
+
+const canManageMeeting =
+  user?.role === "admin" || user?.role === "teacher";
 
   const [meeting, setMeeting] = useState<Meeting | null>(null);
   const [loading, setLoading] = useState(true);
@@ -29,7 +34,12 @@ export default function ViewMeetingPage() {
   const fetchMeeting = async () => {
     try {
       const response = await meetingService.getMeetingById(id);
+      if (response.success === false) {
+        setError(response.message || "Failed to fetch meeting.");
+        return;
+      }
       setMeeting(response.data);
+      setError("");
     } catch (err: any) {
       setError(err.response?.data?.message || "Failed to fetch meeting.");
     } finally {
@@ -68,20 +78,32 @@ export default function ViewMeetingPage() {
         </h1>
 
         <div className="flex gap-3">
-          <Button
-            variant="secondary"
-            onClick={() => router.push(`/meetings/${id}/edit`)}
-          >
-            Edit
-          </Button>
+  {meeting.meetLink && (
+    <Button
+      onClick={() => window.open(meeting.meetLink, "_blank")}
+    >
+      Join Meeting
+    </Button>
+  )}
 
-          <Button
-            variant="danger"
-            onClick={handleDelete}
-          >
-            Delete
-          </Button>
-        </div>
+  {canManageMeeting && (
+    <>
+      <Button
+        variant="secondary"
+        onClick={() => router.push(`/meetings/${id}/edit`)}
+      >
+        Edit
+      </Button>
+
+      <Button
+        variant="danger"
+        onClick={handleDelete}
+      >
+        Delete
+      </Button>
+    </>
+  )}
+</div>
       </div>
 
       <div className="space-y-6 rounded-lg border bg-white p-6 shadow-sm">
@@ -168,14 +190,11 @@ export default function ViewMeetingPage() {
             <h3 className="mb-2 text-sm font-semibold text-gray-500">
               Meeting Link
             </h3>
-            <a
-              href={meeting.meetLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-blue-600 hover:underline"
+            <Button
+              onClick={() => window.open(meeting.meetLink, "_blank")}
             >
-              {meeting.meetLink}
-            </a>
+              Join Meeting
+            </Button>
           </div>
         )}
 

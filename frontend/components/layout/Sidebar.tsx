@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useAppSelector, useAppDispatch } from "@/redux/hooks";
+import { clearUser } from "@/redux/slices/authSlice";
+import { logout } from "@/utils/auth";
 import {
   HomeIcon,
   CalendarDaysIcon,
@@ -9,9 +12,56 @@ import {
   ChartBarIcon,
   UserCircleIcon,
   ArrowLeftStartOnRectangleIcon,
+  UsersIcon,
 } from "@heroicons/react/24/outline";
 
-const menuItems = [
+const teacherMenuItems = [
+  {
+    name: "Dashboard",
+    href: "/",
+    icon: HomeIcon,
+  },
+  {
+    name: "My Meetings",
+    href: "/meetings",
+    icon: ClipboardDocumentListIcon,
+  },
+  {
+    name: "Calendar",
+    href: "/calendar",
+    icon: CalendarDaysIcon,
+  },
+  {
+    name: "Profile",
+    href: "/profile",
+    icon: UserCircleIcon,
+  },
+];
+
+const candidateMenuItems = [
+  {
+    name: "Dashboard",
+    href: "/",
+    icon: HomeIcon,
+  },
+  {
+    name: "My Interviews",
+    href: "/meetings",
+    icon: ClipboardDocumentListIcon,
+  },
+  {
+    name: "Calendar",
+    href: "/calendar",
+    icon: CalendarDaysIcon,
+  },
+  {
+    name: "Profile",
+    href: "/profile",
+    icon: UserCircleIcon,
+  },
+];
+
+const adminMenuItems = [
   {
     name: "Dashboard",
     href: "/",
@@ -28,6 +78,16 @@ const menuItems = [
     icon: CalendarDaysIcon,
   },
   {
+    name: "Teachers",
+    href: "/teachers",
+    icon: UsersIcon,
+  },
+  {
+    name: "Candidates",
+    href: "/candidates",
+    icon: UsersIcon,
+  },
+  {
     name: "Reports",
     href: "/reports",
     icon: ChartBarIcon,
@@ -41,6 +101,30 @@ const menuItems = [
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.auth.user);
+
+  const handleLogout = () => {
+    logout();
+    dispatch(clearUser());
+    router.push("/login");
+  };
+
+  const getMenuItems = () => {
+    switch (user?.role) {
+      case "teacher":
+        return teacherMenuItems;
+      case "candidate":
+        return candidateMenuItems;
+      case "admin":
+        return adminMenuItems;
+      default:
+        return [];
+    }
+  };
+
+  const menuItems = getMenuItems();
 
   return (
     <aside className="w-64 bg-slate-900 text-white flex flex-col justify-between min-h-screen">
@@ -71,7 +155,10 @@ export default function Sidebar() {
         </nav>
       </div>
 
-      <button className="m-4 flex items-center gap-3 rounded-lg bg-red-500 px-4 py-3 hover:bg-red-600">
+      <button
+        onClick={handleLogout}
+        className="m-4 flex items-center gap-3 rounded-lg bg-red-500 px-4 py-3 hover:bg-red-600"
+      >
         <ArrowLeftStartOnRectangleIcon className="h-5 w-5" />
         Logout
       </button>

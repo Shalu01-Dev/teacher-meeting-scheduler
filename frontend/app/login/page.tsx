@@ -1,12 +1,15 @@
 "use client";
 
+import { useAppDispatch } from "@/redux/hooks";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import authService from "@/services/auth.service";
+import { setUser } from "@/redux/slices/authSlice";
 
 export default function LoginPage() {
   const router = useRouter();
-
+  const dispatch = useAppDispatch();
+  
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -33,6 +36,8 @@ export default function LoginPage() {
 
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("user", JSON.stringify(response.data.user));
+
+      dispatch(setUser(response.data.user));
 
       router.push("/dashboard");
     } catch (err: any) {
