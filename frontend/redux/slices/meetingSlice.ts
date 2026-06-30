@@ -1,8 +1,8 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { IMeeting } from "@/types/meeting";
+import { Meeting } from "@/types/meeting";
 
 interface MeetingState {
-  meetings: IMeeting[];
+  meetings: Meeting[];
 }
 
 const initialState: MeetingState = {
@@ -13,11 +13,11 @@ const meetingSlice = createSlice({
   name: "meetings",
   initialState,
   reducers: {
-    setMeetings(state, action: PayloadAction<IMeeting[]>) {
+    setMeetings(state, action: PayloadAction<Meeting[]>) {
       state.meetings = action.payload;
     },
 
-    addMeeting(state, action: PayloadAction<IMeeting>) {
+    addMeeting(state, action: PayloadAction<Meeting>) {
       state.meetings.push(action.payload);
     },
   },

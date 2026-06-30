@@ -1,17 +1,38 @@
 import { Router } from "express";
 import meetingController from "../controllers/meeting.controller";
 import { asyncHandler } from "../utils/asyncHandler";
+import authMiddleware from "../middlewares/auth.middleware";
 
 const router = Router();
 
-router.post("/", asyncHandler(meetingController.createMeeting));
+router.get(
+    "/",
+    authMiddleware,
+    meetingController.getMeetings
+);
 
-router.get("/", asyncHandler(meetingController.getMeetings));
+router.get(
+    "/:id",
+    authMiddleware,
+    meetingController.getMeetingById
+);
 
-router.get("/:id", asyncHandler(meetingController.getMeetingById));
+router.post(
+    "/",
+    authMiddleware,
+    meetingController.createMeeting
+);
 
-router.put("/:id", asyncHandler(meetingController.updateMeeting));
+router.put(
+    "/:id",
+    authMiddleware,
+    meetingController.updateMeeting
+);
 
-router.delete("/:id", asyncHandler(meetingController.deleteMeeting));
+router.delete(
+    "/:id",
+    authMiddleware,
+    meetingController.deleteMeeting
+);
 
 export default router;

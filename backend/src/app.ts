@@ -6,9 +6,6 @@ import morgan from "morgan";
 import dotenv from "dotenv";
 import { errorHandler } from "./middlewares/error.middleware";
 import { notFoundHandler } from "./middlewares/notFound.middleware";
-import authRoutes from "./routes/auth.routes";
-
-
 import routes from "./routes";
 
 dotenv.config();
@@ -37,7 +34,5 @@ app.use("/api", routes);
 app.use(notFoundHandler);
 
 app.use(errorHandler);
-
-app.use("/api/auth", authRoutes);
 
 export default app;

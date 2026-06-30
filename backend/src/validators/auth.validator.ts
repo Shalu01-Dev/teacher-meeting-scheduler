@@ -17,3 +17,13 @@ export const registerValidator = [
     .isIn(["teacher", "candidate"])
     .withMessage("Role must be teacher or candidate"),
 ];
+
+export const loginValidator = [
+  body("email")
+    .isEmail()
+    .withMessage("Valid email is required"),
+
+  body("password")
+    .notEmpty()
+    .withMessage("Password is required"),
+];
